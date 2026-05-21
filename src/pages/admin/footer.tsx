@@ -58,7 +58,7 @@ export function AdminFooter() {
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/settings/footer')
+    fetch('/api/settings/footer')
       .then(res => res.ok ? res.json() : null)
       .then(data => {
         if (data && data.description) {
@@ -73,7 +73,7 @@ export function AdminFooter() {
   const handleSave = async () => {
     setIsSaving(true)
     try {
-      await fetch('http://localhost:3000/api/settings/footer', {
+      await fetch('/api/settings/footer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ description, footerColumns, gridText })

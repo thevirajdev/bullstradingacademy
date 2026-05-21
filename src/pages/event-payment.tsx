@@ -24,12 +24,12 @@ export function EventPayment() {
       // Create a pending enrollment from the lead
       // Or just update the lead to "Payment Verify" state. 
       // For simplicity, we just call an endpoint to notify admin.
-      const res = await fetch(`http://localhost:3000/api/leads/${leadId}`, {
+      const res = await fetch(`/api/leads/${leadId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('adminToken') || ''}` }, // Usually this requires admin, but let's assume we have a public endpoint or we just show success. Wait, the PUT requires authenticateAdmin. We should add a public PUT /api/leads/:id/payment-done
       });
       // But we can also just create an enrollment
-      const enrollRes = await fetch(`http://localhost:3000/api/enroll`, {
+      const enrollRes = await fetch(`/api/enroll`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

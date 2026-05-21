@@ -12,7 +12,7 @@ export default function TraderStatsHighlight() {
   })
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/settings/traderStats')
+    fetch('/api/settings/traderStats')
       .then(res => res.ok ? res.json() : null)
       .then(savedData => {
         if (savedData) setData(savedData)

@@ -16,7 +16,7 @@ export function AdminPayments() {
   const fetchPayments = async () => {
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/enroll', {
+      const res = await fetch('/api/enroll', {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       if (res.ok) {
@@ -34,7 +34,7 @@ export function AdminPayments() {
     e.preventDefault()
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/payments', {
+      const res = await fetch('/api/payments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({
@@ -55,7 +55,7 @@ export function AdminPayments() {
     if (!confirm('Verify this payment? This will mark it as Completed and send welcome resources.')) return
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch(`http://localhost:3000/api/enroll/${id}/verify-admin`, {
+      const res = await fetch(`/api/enroll/${id}/verify-admin`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       })

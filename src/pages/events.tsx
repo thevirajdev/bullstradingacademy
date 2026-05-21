@@ -19,7 +19,7 @@ export function Events() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/events')
+    fetch('/api/events')
       .then(res => res.json())
       .then(data => {
         setEvents(data);

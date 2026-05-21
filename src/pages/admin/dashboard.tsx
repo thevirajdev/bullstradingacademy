@@ -29,7 +29,7 @@ export function AdminDashboard() {
   const fetchStats = async () => {
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/dashboard/stats', {
+      const res = await fetch('/api/dashboard/stats', {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       if (res.ok) {

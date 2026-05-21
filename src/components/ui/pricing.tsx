@@ -334,7 +334,7 @@ function EnrollmentModal({ plan, isEmi, formId, onClose }: { plan: PricingPlan, 
   useEffect(() => {
     if (formData.phone?.length === 10) {
       setIsChecking(true);
-      fetch("http://localhost:3000/api/enroll/check", {
+      fetch("/api/enroll/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone: formData.phone })
@@ -346,7 +346,7 @@ function EnrollmentModal({ plan, isEmi, formId, onClose }: { plan: PricingPlan, 
           // If no active subscription, and formId is provided, fetch the dynamic form
           if (formId) {
             setIsFetchingForm(true);
-            fetch(`http://localhost:3000/api/forms/public/${formId}`)
+            fetch(`/api/forms/public/${formId}`)
               .then(r => r.ok ? r.json() : null)
               .then(form => {
                 if (form) setCustomForm(form);
@@ -368,7 +368,7 @@ function EnrollmentModal({ plan, isEmi, formId, onClose }: { plan: PricingPlan, 
   const handleSendResources = async () => {
     try {
       alert("Sending resources...");
-      await fetch("http://localhost:3000/api/enroll/send-resources", {
+      await fetch("/api/enroll/send-resources", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enrollmentId: activeSubscription.id })
@@ -385,14 +385,14 @@ function EnrollmentModal({ plan, isEmi, formId, onClose }: { plan: PricingPlan, 
     try {
       if (customForm) {
         // Submit custom form response silently
-        await fetch(`http://localhost:3000/api/forms/${customForm.id}/submit`, {
+        await fetch(`/api/forms/${customForm.id}/submit`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(formData)
         }).catch(err => console.error("Form submit failed", err));
       }
 
-      const res = await fetch("http://localhost:3000/api/enroll", {
+      const res = await fetch("/api/enroll", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...formData, paymentType, amount })

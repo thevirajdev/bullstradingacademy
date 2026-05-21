@@ -6,7 +6,7 @@ export function Blog() {
   const [posts, setPosts] = useState<any[]>([])
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/blogs')
+    fetch('/api/blogs')
       .then(res => res.json())
       .then(data => setPosts(data.filter((p: any) => p.status === 'Published')))
       .catch(console.error)

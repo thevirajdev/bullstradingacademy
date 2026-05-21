@@ -16,7 +16,7 @@ export function AdminLiveClasses() {
   const fetchClasses = async () => {
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/classes', {
+      const res = await fetch('/api/classes', {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       if (res.ok) {
@@ -34,7 +34,7 @@ export function AdminLiveClasses() {
     e.preventDefault()
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/classes', {
+      const res = await fetch('/api/classes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({
@@ -55,7 +55,7 @@ export function AdminLiveClasses() {
     if (!confirm('Are you sure you want to delete this class?')) return
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch(`http://localhost:3000/api/classes/${id}`, {
+      const res = await fetch(`/api/classes/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       })

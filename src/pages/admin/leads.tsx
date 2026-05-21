@@ -17,7 +17,7 @@ export function AdminLeads() {
   const fetchLeads = async () => {
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/leads', {
+      const res = await fetch('/api/leads', {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       if (res.ok) {
@@ -35,7 +35,7 @@ export function AdminLeads() {
     e.preventDefault()
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/leads', {
+      const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({
@@ -58,7 +58,7 @@ export function AdminLeads() {
     if (!confirm('Are you sure you want to delete this lead?')) return
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch(`http://localhost:3000/api/leads/${id}`, {
+      const res = await fetch(`/api/leads/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       })

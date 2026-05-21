@@ -16,7 +16,7 @@ export function AdminBatches() {
   const fetchBatches = async () => {
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/batches', {
+      const res = await fetch('/api/batches', {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       if (res.ok) {
@@ -34,7 +34,7 @@ export function AdminBatches() {
     e.preventDefault()
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/batches', {
+      const res = await fetch('/api/batches', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({

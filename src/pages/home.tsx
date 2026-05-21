@@ -20,7 +20,7 @@ export function Home() {
   const joinContainerRef = useRef(null)
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/settings/homepage')
+    fetch('/api/settings/homepage')
       .then(res => res.ok ? res.json() : null)
       .then(savedData => {
         if (savedData) setData(savedData)

@@ -60,7 +60,7 @@ export function AdminAbout() {
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/settings/about')
+    fetch('/api/settings/about')
       .then(res => res.ok ? res.json() : null)
       .then(savedData => {
         if (savedData && savedData.story) {
@@ -73,7 +73,7 @@ export function AdminAbout() {
   const handleSave = async () => {
     setIsSaving(true)
     try {
-      await fetch('http://localhost:3000/api/settings/about', {
+      await fetch('/api/settings/about', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)

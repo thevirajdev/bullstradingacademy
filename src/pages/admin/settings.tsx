@@ -15,7 +15,7 @@ export function AdminSettings() {
 
   const fetchKnowledge = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/knowledge', {
+      const res = await fetch('/api/knowledge', {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('adminToken') || ''}` }
       });
       const data = await res.json();
@@ -30,7 +30,7 @@ export function AdminSettings() {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      const res = await fetch('http://localhost:3000/api/knowledge', {
+      const res = await fetch('/api/knowledge', {
         method: 'PUT',
         headers: { 
           'Content-Type': 'application/json',

@@ -16,7 +16,7 @@ export function AdminStudents() {
   const fetchStudents = async () => {
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/students', {
+      const res = await fetch('/api/students', {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       if (res.ok) {
@@ -34,7 +34,7 @@ export function AdminStudents() {
     e.preventDefault()
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/students', {
+      const res = await fetch('/api/students', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(newStudent)
@@ -52,7 +52,7 @@ export function AdminStudents() {
     if (!confirm('Are you sure you want to delete this student?')) return
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch(`http://localhost:3000/api/students/${id}`, {
+      const res = await fetch(`/api/students/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       })

@@ -13,7 +13,7 @@ export function BlogDetails() {
   useEffect(() => {
     window.scrollTo(0, 0)
     if (id) {
-      fetch(`http://localhost:3000/api/blogs/${id}`)
+      fetch(`/api/blogs/${id}`)
         .then(res => res.json())
         .then(data => setBlogData(data))
         .catch(console.error)

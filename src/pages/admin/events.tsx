@@ -49,7 +49,7 @@ export function AdminEvents() {
 
   const fetchEvents = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/events')
+      const res = await fetch('/api/events')
       const data = await res.json()
       // Parse JSON strings back to objects
       const parsedData = data.map((e: any) => ({
@@ -134,7 +134,7 @@ export function AdminEvents() {
   const handleDelete = async (id: string) => {
     if (window.confirm("Are you sure you want to delete this event?")) {
       try {
-        await fetch(`http://localhost:3000/api/events/${id}`, { method: 'DELETE' })
+        await fetch(`/api/events/${id}`, { method: 'DELETE' })
         fetchEvents()
       } catch (error) {
         console.error("Failed to delete", error)
@@ -145,8 +145,8 @@ export function AdminEvents() {
   const handleSave = async () => {
     try {
       const url = editingEvent 
-        ? `http://localhost:3000/api/events/${editingEvent.id}` 
-        : `http://localhost:3000/api/events`
+        ? `/api/events/${editingEvent.id}` 
+        : `/api/events`
       
       await fetch(url, {
         method: editingEvent ? 'PUT' : 'POST',

@@ -74,7 +74,7 @@ export function AdminContact() {
 
   const fetchInquiries = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/inquiries')
+      const res = await fetch('/api/inquiries')
       if (res.ok) {
         const data = await res.json()
         setInquiries(data)
@@ -88,7 +88,7 @@ export function AdminContact() {
 
   const fetchSectionData = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/settings/contact')
+      const res = await fetch('/api/settings/contact')
       if (res.ok) {
         const data = await res.json()
         if (data && data.title) {
@@ -107,7 +107,7 @@ export function AdminContact() {
 
   const handleToggleStar = async (id: string, isStarred: boolean) => {
     try {
-      await fetch(`http://localhost:3000/api/inquiries/${id}`, {
+      await fetch(`/api/inquiries/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isStarred: !isStarred })
@@ -123,7 +123,7 @@ export function AdminContact() {
 
   const handleMarkAsRead = async (id: string) => {
     try {
-      await fetch(`http://localhost:3000/api/inquiries/${id}`, {
+      await fetch(`/api/inquiries/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'Read' })
@@ -138,7 +138,7 @@ export function AdminContact() {
   const handleDelete = async (id: string) => {
     if (window.confirm("Are you sure you want to delete this message?")) {
       try {
-        await fetch(`http://localhost:3000/api/inquiries/${id}`, { method: 'DELETE' })
+        await fetch(`/api/inquiries/${id}`, { method: 'DELETE' })
         fetchInquiries()
         setSelectedInquiry(null)
       } catch (error) {
@@ -152,7 +152,7 @@ export function AdminContact() {
     setIsSending(true)
     try {
       // Here you would also call an email API in production
-      await fetch(`http://localhost:3000/api/inquiries/${selectedInquiry.id}`, {
+      await fetch(`/api/inquiries/${selectedInquiry.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'Replied' })
@@ -170,7 +170,7 @@ export function AdminContact() {
 
   const handleSaveSection = async () => {
     try {
-      await fetch('http://localhost:3000/api/settings/contact', {
+      await fetch('/api/settings/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(sectionData)

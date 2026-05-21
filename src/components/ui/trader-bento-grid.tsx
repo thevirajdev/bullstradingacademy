@@ -75,7 +75,7 @@ export default function TraderBentoGrid() {
   const [activeBrokerIndex, setActiveBrokerIndex] = useState(0);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/settings/traderBento')
+    fetch('/api/settings/traderBento')
       .then(res => res.ok ? res.json() : null)
       .then(savedData => {
         if (savedData) setData(savedData);

@@ -39,7 +39,7 @@ export function AdminNavbar() {
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/settings/navbar')
+    fetch('/api/settings/navbar')
       .then(res => res.ok ? res.json() : null)
       .then(data => {
         if (data) {
@@ -54,7 +54,7 @@ export function AdminNavbar() {
   const handleSave = async () => {
     setIsSaving(true)
     try {
-      await fetch('http://localhost:3000/api/settings/navbar', {
+      await fetch('/api/settings/navbar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ navItems, ctaSettings, logoSettings })

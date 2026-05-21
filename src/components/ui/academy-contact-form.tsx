@@ -30,7 +30,7 @@ export default function AcademyContactForm() {
         time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       }
       
-      const res = await fetch('http://localhost:3000/api/inquiries', {
+      const res = await fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

@@ -140,7 +140,7 @@ export const StaggerEvents: React.FC = () => {
   };
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/events')
+    fetch('/api/events')
       .then(res => res.json())
       .then(data => {
           const mapped = data.map((evt: any, idx: number) => ({

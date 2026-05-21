@@ -22,7 +22,7 @@ export function AdminForms() {
   const fetchForms = async () => {
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/forms', {
+      const res = await fetch('/api/forms', {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       if (res.ok) {
@@ -40,7 +40,7 @@ export function AdminForms() {
     e.preventDefault()
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch('http://localhost:3000/api/forms', {
+      const res = await fetch('/api/forms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({
@@ -66,7 +66,7 @@ export function AdminForms() {
     if (!confirm('Are you sure you want to delete this form and all its responses?')) return
     try {
       const token = localStorage.getItem('adminToken')
-      await fetch(`http://localhost:3000/api/forms/${id}`, {
+      await fetch(`/api/forms/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       })
@@ -88,7 +88,7 @@ export function AdminForms() {
   const saveFormFields = async () => {
     try {
       const token = localStorage.getItem('adminToken')
-      await fetch(`http://localhost:3000/api/forms/${editingForm.id}`, {
+      await fetch(`/api/forms/${editingForm.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({
@@ -109,7 +109,7 @@ export function AdminForms() {
     setViewingResponses(form)
     try {
       const token = localStorage.getItem('adminToken')
-      const res = await fetch(`http://localhost:3000/api/forms/${form.id}/responses`, {
+      const res = await fetch(`/api/forms/${form.id}/responses`, {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       if (res.ok) {

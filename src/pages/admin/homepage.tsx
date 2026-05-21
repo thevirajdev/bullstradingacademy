@@ -104,12 +104,12 @@ export function AdminHomepage() {
   const [forms, setForms] = useState<any[]>([])
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/forms/public')
+    fetch('/api/forms/public')
       .then(res => res.json())
       .then(data => setForms(data))
       .catch(err => console.error("Forms fetch err:", err))
     // Fetch homepage
-    fetch('http://localhost:3000/api/settings/homepage')
+    fetch('/api/settings/homepage')
       .then(res => res.ok ? res.json() : null)
       .then(savedData => { 
         if (savedData) {
@@ -125,13 +125,13 @@ export function AdminHomepage() {
       .catch(err => console.log('Using default homepage data'))
 
     // Fetch stats
-    fetch('http://localhost:3000/api/settings/traderStats')
+    fetch('/api/settings/traderStats')
       .then(res => res.ok ? res.json() : null)
       .then(savedData => { if (savedData) setStatsData(savedData) })
       .catch(err => console.log('Using default stats data'))
 
     // Fetch bento
-    fetch('http://localhost:3000/api/settings/traderBento')
+    fetch('/api/settings/traderBento')
       .then(res => res.ok ? res.json() : null)
       .then(savedData => { if (savedData) setBentoData(savedData) })
       .catch(err => console.log('Using default bento data'))
@@ -141,17 +141,17 @@ export function AdminHomepage() {
     setIsSaving(true)
     try {
       await Promise.all([
-        fetch('http://localhost:3000/api/settings/homepage', {
+        fetch('/api/settings/homepage', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data)
         }),
-        fetch('http://localhost:3000/api/settings/traderStats', {
+        fetch('/api/settings/traderStats', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(statsData)
         }),
-        fetch('http://localhost:3000/api/settings/traderBento', {
+        fetch('/api/settings/traderBento', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(bentoData)

@@ -19,7 +19,7 @@ export function AdminBlog() {
 
   const fetchBlogs = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/blogs')
+      const res = await fetch('/api/blogs')
       const data = await res.json()
       // ensure image -> imageUrl mapping if needed, though our API expects `image` as body and returns `imageUrl`
       const parsedData = data.map((b: any) => ({...b, image: b.imageUrl || ""}))
@@ -70,7 +70,7 @@ export function AdminBlog() {
   const handleDelete = async (id: string) => {
     if (window.confirm("Are you sure you want to delete this blog post?")) {
       try {
-        await fetch(`http://localhost:3000/api/blogs/${id}`, { method: 'DELETE' })
+        await fetch(`/api/blogs/${id}`, { method: 'DELETE' })
         fetchBlogs()
       } catch (error) {
         console.error("Failed to delete", error)
@@ -81,8 +81,8 @@ export function AdminBlog() {
   const handleSave = async () => {
     try {
       const url = editingBlog 
-        ? `http://localhost:3000/api/blogs/${editingBlog.id}` 
-        : `http://localhost:3000/api/blogs`
+        ? `/api/blogs/${editingBlog.id}` 
+        : `/api/blogs`
       
       await fetch(url, {
         method: editingBlog ? 'PUT' : 'POST',

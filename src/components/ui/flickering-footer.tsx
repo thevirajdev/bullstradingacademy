@@ -325,7 +325,7 @@ export const FlickeringFooter = () => {
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/settings/footer')
+    fetch('/api/settings/footer')
       .then(res => res.json())
       .then(data => {
         if (data && data.description) {

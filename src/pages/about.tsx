@@ -44,7 +44,7 @@ export function About() {
   const [data, setData] = useState(ABOUT_DATA)
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/settings/about')
+    fetch('/api/settings/about')
       .then(res => res.json())
       .then(savedData => {
         if (savedData && savedData.story) {

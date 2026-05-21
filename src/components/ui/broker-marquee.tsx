@@ -5,7 +5,7 @@ export default function BrokerMarquee() {
   const [brokers, setBrokers] = useState<any[]>([]);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/settings/traderBento')
+    fetch('/api/settings/traderBento')
       .then(res => res.ok ? res.json() : null)
       .then(savedData => {
         if (savedData && savedData.brokers) {

@@ -31,7 +31,7 @@ export function EventDetails() {
   useEffect(() => {
     window.scrollTo(0, 0)
     if (id) {
-      fetch(`http://localhost:3000/api/events/${id}`)
+      fetch(`/api/events/${id}`)
         .then(res => res.json())
         .then(data => {
           // Parse JSON strings to objects
@@ -49,7 +49,7 @@ export function EventDetails() {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const res = await fetch('http://localhost:3000/api/leads/public', {
+      const res = await fetch('/api/leads/public', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
