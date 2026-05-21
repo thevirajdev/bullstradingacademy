@@ -31,15 +31,33 @@ const razorpayInstance = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET || 'dummysecret'
 });
 
+const smtpPort = Number(process.env.SMTP_PORT) || 587;
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.gmail.com',
-  port: Number(process.env.SMTP_PORT) || 587,
-  secure: false,
+  host: process.env.SMTP_HOST || 'smtp.hostinger.com',
+  port: smtpPort,
+  secure: smtpPort === 465, // true only for port 465
   auth: {
-    user: process.env.SMTP_USER || 'dummy@gmail.com',
-    pass: process.env.SMTP_PASS || 'dummypass'
-  }
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || ''
+  },
+  tls: { rejectUnauthorized: false },
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 15000
 });
+
+// Helper: send email without throwing (fire-and-forget with logging)
+async function sendMailSafe(options: nodemailer.SendMailOptions): Promise<void> {
+  if (!process.env.SMTP_USER) {
+    console.log('Skipping email (SMTP_USER not configured)');
+    return;
+  }
+  try {
+    await transporter.sendMail(options);
+  } catch (err: any) {
+    console.error('Email send error (non-fatal):', err.message);
+  }
+}
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 
@@ -354,20 +372,18 @@ app.post('/api/inquiries', async (req, res) => {
       data: req.body
     });
     
-    if (process.env.SMTP_USER) {
-      await transporter.sendMail({
-        from: process.env.SMTP_USER,
-        to: inquiry.email,
-        subject: 'We Received Your Inquiry - Bulls Trading Academy',
-        html: `
-          <h1>Hi ${inquiry.name},</h1>
-          <p>Thank you for reaching out to us. We have received your message regarding: <strong>${inquiry.subject}</strong>.</p>
-          <p>Our team will get back to you as soon as possible.</p>
-          <br/>
-          <p>Thanks,<br/>Bulls Trading Academy Team</p>
-        `
-      }).catch(err => console.log('Email send error:', err));
-    }
+    await sendMailSafe({
+      from: process.env.SMTP_USER,
+      to: inquiry.email,
+      subject: 'We Received Your Inquiry - Bulls Trading Academy',
+      html: `
+        <h1>Hi ${inquiry.name},</h1>
+        <p>Thank you for reaching out to us. We have received your message regarding: <strong>${inquiry.subject}</strong>.</p>
+        <p>Our team will get back to you as soon as possible.</p>
+        <br/>
+        <p>Thanks,<br/>Bulls Trading Academy Team</p>
+      `
+    });
 
     res.json(inquiry);
   } catch (error) {
@@ -423,8 +439,8 @@ app.post('/api/leads/public', async (req, res) => {
     const lead = await prisma.lead.create({ data: req.body });
     
     // If it's an event registration, send pending email
-    if (lead.source.startsWith('Event:') && process.env.SMTP_USER) {
-      await transporter.sendMail({
+    if (lead.source.startsWith('Event:')) {
+      await sendMailSafe({
         from: process.env.SMTP_USER,
         to: lead.email,
         subject: 'Event Registration Pending - Bulls Trading Academy',
@@ -436,7 +452,7 @@ app.post('/api/leads/public', async (req, res) => {
           <br/>
           <p>Thanks,<br/>Bulls Trading Academy Team</p>
         `
-      }).catch(err => console.log('Email send error:', err));
+      });
     }
     
     res.json(lead);
@@ -455,9 +471,9 @@ app.put('/api/leads/:id', authenticateAdmin, async (req, res) => {
       data: req.body
     });
 
-    if (status === 'Shortlisted' && lead.source.startsWith('Event:') && process.env.SMTP_USER) {
+    if (status === 'Shortlisted' && lead.source.startsWith('Event:')) {
       const eventName = lead.source.replace('Event: ', '');
-      await transporter.sendMail({
+      await sendMailSafe({
         from: process.env.SMTP_USER,
         to: lead.email,
         subject: 'You are Shortlisted! Complete Your Event Registration',
@@ -470,7 +486,7 @@ app.put('/api/leads/:id', authenticateAdmin, async (req, res) => {
           <br/><br/>
           <p>Thanks,<br/>Bulls Trading Academy Team</p>
         `
-      }).catch(err => console.log('Email send error:', err));
+      });
     }
 
     res.json(lead);
@@ -625,23 +641,19 @@ app.post('/api/enroll/send-resources', async (req, res) => {
     const enrollment = await prisma.enrollment.findUnique({ where: { id: enrollmentId } });
     if (!enrollment) return res.status(404).json({ error: 'Not found' });
     
-    if (process.env.SMTP_USER) {
-      await transporter.sendMail({
-        from: process.env.SMTP_USER,
-        to: enrollment.email,
-        subject: 'Your Bulls Trading Academy Resources',
-        html: `
-          <h1>Welcome Back, ${enrollment.name}!</h1>
-          <p>Here are your premium trading resources and community links.</p>
-          <br/>
-          <a href="https://discord.gg/example" style="padding:10px 20px; background: #032110; color: #bf9c5c; text-decoration: none; border-radius: 5px;">Join Premium Discord</a>
-          <br/><br/>
-          <a href="https://drive.google.com/example" style="padding:10px 20px; background: #bf9c5c; color: #032110; text-decoration: none; border-radius: 5px;">Access Course Material</a>
-        `
-      });
-    } else {
-      console.log('Skipping email send (SMTP_USER not configured)');
-    }
+    await sendMailSafe({
+      from: process.env.SMTP_USER,
+      to: enrollment.email,
+      subject: 'Your Bulls Trading Academy Resources',
+      html: `
+        <h1>Welcome Back, ${enrollment.name}!</h1>
+        <p>Here are your premium trading resources and community links.</p>
+        <br/>
+        <a href="https://discord.gg/example" style="padding:10px 20px; background: #032110; color: #bf9c5c; text-decoration: none; border-radius: 5px;">Join Premium Discord</a>
+        <br/><br/>
+        <a href="https://drive.google.com/example" style="padding:10px 20px; background: #bf9c5c; color: #032110; text-decoration: none; border-radius: 5px;">Access Course Material</a>
+      `
+    });
     res.json({ success: true });
   } catch (error) {
     console.error('Send resources error:', error);
@@ -665,21 +677,19 @@ app.post('/api/enroll', async (req, res) => {
       }
     });
 
-    if (process.env.SMTP_USER) {
-      await transporter.sendMail({
-        from: process.env.SMTP_USER,
-        to: enrollment.email,
-        subject: 'Payment Pending - Bulls Trading Academy',
-        html: `
-          <h1>Hi ${enrollment.name},</h1>
-          <p>Your enrollment for ₹${amount} is currently pending.</p>
-          <p>Please scan the QR code on our website and send a screenshot of the successful payment to our WhatsApp number: <strong>+91-9999999999</strong>.</p>
-          <p>Once verified, you will receive another email with access to all premium resources.</p>
-          <br/>
-          <p>Thanks,<br/>Bulls Trading Academy Team</p>
-        `
-      }).catch(err => console.log('Email send error:', err));
-    }
+    await sendMailSafe({
+      from: process.env.SMTP_USER,
+      to: enrollment.email,
+      subject: 'Payment Pending - Bulls Trading Academy',
+      html: `
+        <h1>Hi ${enrollment.name},</h1>
+        <p>Your enrollment for ₹${amount} is currently pending.</p>
+        <p>Please scan the QR code on our website and send a screenshot of the successful payment to our WhatsApp number: <strong>+91-9999999999</strong>.</p>
+        <p>Once verified, you will receive another email with access to all premium resources.</p>
+        <br/>
+        <p>Thanks,<br/>Bulls Trading Academy Team</p>
+      `
+    });
 
     res.json({ 
       success: true, 
@@ -710,22 +720,20 @@ app.post('/api/enroll/:id/verify-admin', authenticateAdmin, async (req, res) => 
       data: { status: 'Completed' }
     });
 
-    if (process.env.SMTP_USER) {
-      await transporter.sendMail({
-        from: process.env.SMTP_USER,
-        to: enrollment.email,
-        subject: 'Welcome to Bulls Trading Academy - Payment Verified!',
-        html: `
-          <h1>Payment Confirmed, ${enrollment.name}!</h1>
-          <p>Your payment of ₹${enrollment.amount} has been verified successfully by our admin team.</p>
-          <p>Here are your premium trading resources and community links.</p>
-          <br/>
-          <a href="https://discord.gg/example" style="padding:10px 20px; background: #032110; color: #bf9c5c; text-decoration: none; border-radius: 5px;">Join Premium Discord</a>
-          <br/><br/>
-          <a href="https://drive.google.com/example" style="padding:10px 20px; background: #bf9c5c; color: #032110; text-decoration: none; border-radius: 5px;">Access Course Material</a>
-        `
-      }).catch(err => console.log('Email send error:', err));
-    }
+    await sendMailSafe({
+      from: process.env.SMTP_USER,
+      to: enrollment.email,
+      subject: 'Welcome to Bulls Trading Academy - Payment Verified!',
+      html: `
+        <h1>Payment Confirmed, ${enrollment.name}!</h1>
+        <p>Your payment of ₹${enrollment.amount} has been verified successfully by our admin team.</p>
+        <p>Here are your premium trading resources and community links.</p>
+        <br/>
+        <a href="https://discord.gg/example" style="padding:10px 20px; background: #032110; color: #bf9c5c; text-decoration: none; border-radius: 5px;">Join Premium Discord</a>
+        <br/><br/>
+        <a href="https://drive.google.com/example" style="padding:10px 20px; background: #bf9c5c; color: #032110; text-decoration: none; border-radius: 5px;">Access Course Material</a>
+      `
+    });
 
     res.json({ success: true, enrollment });
   } catch (error) {
@@ -761,30 +769,19 @@ app.post('/api/enroll/verify', async (req, res) => {
     const updatedEnrollment = await prisma.enrollment.findUnique({ where: { id: enrollmentId } });
 
     // Send Welcome Email with Invoice
-    if (enrollment) {
-      if (process.env.SMTP_USER) {
-        const mailOptions = {
-          from: process.env.SMTP_USER,
-          to: enrollment.email,
-          subject: emailSubject || 'Welcome to Bulls Trading Academy!',
-          html: `
-            <h3>Hi ${enrollment.name},</h3>
-            <p>Your payment of ₹${enrollment.amount} has been successfully verified.</p>
-            <br/>
-            ${emailTemplate || '<p>Welcome to our community. Here are your links to get started...</p>'}
-            <br/>
-            <p>Attached is your invoice.</p>
-          `,
-          // In real scenario, attach PDF invoice
-          attachments: [
-            // { filename: 'invoice.pdf', content: generatedPdfBuffer }
-          ]
-        };
-        await transporter.sendMail(mailOptions);
-      } else {
-        console.log('Skipping welcome email (SMTP_USER not configured)');
-      }
-    }
+    await sendMailSafe({
+      from: process.env.SMTP_USER,
+      to: enrollment.email,
+      subject: emailSubject || 'Welcome to Bulls Trading Academy!',
+      html: `
+        <h3>Hi ${enrollment.name},</h3>
+        <p>Your payment of ₹${enrollment.amount} has been successfully verified.</p>
+        <br/>
+        ${emailTemplate || '<p>Welcome to our community. Here are your links to get started...</p>'}
+        <br/>
+        <p>Attached is your invoice.</p>
+      `
+    });
 
     res.json({ success: true });
   } catch (error) {
