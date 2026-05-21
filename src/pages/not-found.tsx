@@ -35,7 +35,7 @@ export function NotFound() {
         <motion.div
           className="pt-12"
           whileHover={{ scale: 1.05 }}
-          whileActive={{ scale: 0.95 }}
+          whileTap={{ scale: 0.95 }}
         >
           <Link
             to="/"

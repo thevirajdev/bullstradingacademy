@@ -8,32 +8,37 @@ import { Link } from 'react-router-dom';
 
 const SQRT_5000 = Math.sqrt(5000);
 
-const events = [
+const defaultEvents = [
   {
+    id: "0",
     tempId: 0,
     title: "Live Trading Masterclass",
     dateInfo: "June 15, 2026 • Mumbai",
     imgSrc: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=600&q=80"
   },
   {
+    id: "1",
     tempId: 1,
     title: "Advanced Options Strategies Workshop",
     dateInfo: "July 10, 2026 • Delhi",
     imgSrc: "https://images.unsplash.com/photo-1642543492481-44e81e3914a7?w=600&q=80"
   },
   {
+    id: "2",
     tempId: 2,
     title: "Forex & Commodities Bootcamp",
     dateInfo: "August 05, 2026 • Bangalore",
     imgSrc: "https://images.unsplash.com/photo-1535320903710-d993d3d77d29?w=600&q=80"
   },
   {
+    id: "3",
     tempId: 3,
     title: "Algorithmic Trading Summit",
     dateInfo: "September 20, 2026 • Hyderabad",
     imgSrc: "https://images.unsplash.com/photo-1611972820507-628d022b3b05?w=600&q=80"
   },
   {
+    id: "4",
     tempId: 4,
     title: "Risk Management Deep Dive",
     dateInfo: "October 12, 2026 • Pune",
@@ -43,7 +48,7 @@ const events = [
 
 interface EventCardProps {
   position: number;
-  eventData: typeof events[0];
+  eventData: typeof defaultEvents[0];
   handleMove: (steps: number) => void;
   cardSize: number;
 }
@@ -104,7 +109,9 @@ const EventCard: React.FC<EventCardProps> = ({
       </div>
 
       <div className="mt-4 pt-4 flex items-center justify-start border-t border-gray-100">
-         <FlowButton text="View Details" className="py-2 px-5 text-xs h-10" />
+         <Link to={`/events/${eventData.id}`}>
+           <FlowButton text="View Details" className="py-2 px-5 text-xs h-10" />
+         </Link>
       </div>
     </div>
   );
@@ -112,7 +119,7 @@ const EventCard: React.FC<EventCardProps> = ({
 
 export const StaggerEvents: React.FC = () => {
   const [cardSize, setCardSize] = useState(400);
-  const [eventsList, setEventsList] = useState(events);
+  const [eventsList, setEventsList] = useState(defaultEvents);
 
   const handleMove = (steps: number) => {
     const newList = [...eventsList];
@@ -131,6 +138,22 @@ export const StaggerEvents: React.FC = () => {
     }
     setEventsList(newList);
   };
+
+  useEffect(() => {
+    fetch('http://localhost:3000/api/events')
+      .then(res => res.json())
+      .then(data => {
+          const mapped = data.map((evt: any, idx: number) => ({
+            id: evt.id,
+            tempId: idx,
+            title: evt.title,
+            dateInfo: `${evt.date} • ${evt.location}`,
+            imgSrc: defaultEvents[idx % defaultEvents.length].imgSrc
+          }));
+          setEventsList(mapped);
+      })
+      .catch(console.error);
+  }, []);
 
   useEffect(() => {
     const updateSize = () => {
@@ -168,13 +191,14 @@ export const StaggerEvents: React.FC = () => {
         })}
         
         {/* Navigation Buttons */}
-        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-3">
-          <button
-            onClick={() => handleMove(-1)}
-            className="flex h-12 w-12 items-center justify-center rounded-full transition-colors bg-white border border-gray-200 text-gray-900 shadow-sm hover:bg-gray-100"
-            aria-label="Previous event"
-          >
-            <ChevronLeft className="w-5 h-5" />
+        {eventsList.length > 0 && (
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-3">
+            <button
+              onClick={() => handleMove(-1)}
+              className="flex h-12 w-12 items-center justify-center rounded-full transition-colors bg-white border border-gray-200 text-gray-900 shadow-sm hover:bg-gray-100"
+              aria-label="Previous event"
+            >
+              <ChevronLeft className="w-5 h-5" />
           </button>
           <button
             onClick={() => handleMove(1)}
@@ -184,6 +208,7 @@ export const StaggerEvents: React.FC = () => {
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
+        )}
       </div>
 
       {/* View All Events Button */}

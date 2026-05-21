@@ -1,15 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import SectionWithMockup from '@/components/ui/section-with-mockup'
-import FeaturesSection from '@/components/ui/features-section'
 import { Features } from '@/components/ui/features-5'
-import Casestudies from '@/components/ui/case-studies'
-import TestimonialsSection from '@/components/ui/testimonials-section'
 import { TestimonialsSplit } from '@/components/ui/split-testimonial'
 import { StaggerEvents } from '@/components/ui/stagger-events'
+import BrokerMarquee from '@/components/ui/broker-marquee'
 import TraderBentoGrid from '@/components/ui/trader-bento-grid'
 import TraderStatsHighlight from '@/components/ui/trader-stats-highlight'
-import FeaturedSectionStats from '@/components/ui/featured-section-stats'
 import { PricingSection } from "@/components/ui/pricing"
 import JoinMovementCTA from "@/components/ui/join-movement-cta"
 import { RatingInteraction } from "@/components/ui/emoji-rating"
@@ -17,10 +13,20 @@ import AcademyContactForm from "@/components/ui/academy-contact-form"
 import { SocialPresence } from "@/components/ui/social-presence"
 
 export function Home() {
+  const [data, setData] = useState<any>(null)
   const bgTextRef = useRef(null)
   const menRef = useRef(null)
   const wipeContainerRef = useRef(null)
   const joinContainerRef = useRef(null)
+
+  useEffect(() => {
+    fetch('http://localhost:3000/api/settings/homepage')
+      .then(res => res.ok ? res.json() : null)
+      .then(savedData => {
+        if (savedData) setData(savedData)
+      })
+      .catch(console.error)
+  }, [])
 
   useEffect(() => {
     const startAnimations = () => {
@@ -107,15 +113,10 @@ export function Home() {
             ref={wipeContainerRef} 
             style={{ clipPath: "inset(0% 0 100% 0)", opacity: 0 }}
           >
-            <h1 className="welcome-title font-disket">
-              WELCOME TO THE BULLS<br />
-              TRADING ACADEMY!
-            </h1>
+            <h1 className="welcome-title font-disket" dangerouslySetInnerHTML={{ __html: data?.hero?.title?.replace(/\n/g, '<br />') || 'WELCOME TO THE BULLS<br />TRADING ACADEMY!' }} />
             <div className="desc font-geist">
               <p>
-                Explore our comprehensive trading courses designed for all levels.
-                Join our expert-led programs and gain deep insights into the
-                future of digital assets.
+                {data?.hero?.description || "Explore our comprehensive trading courses designed for all levels. Join our expert-led programs and gain deep insights into the future of digital assets."}
               </p>
             </div>
           </div>
@@ -123,104 +124,29 @@ export function Home() {
 
         {/* Layer 4: Join Coin */}
         <div className="join-container" ref={joinContainerRef} style={{ opacity: 0, scale: 0.1 }}>
-          <a href="#contact" className="join-coin">
+          <a href={data?.hero?.joinButtonUrl || "#contact"} className="join-coin">
             <img src="/assets/joinbutton.png" alt="JOIN" />
           </a>
         </div>
       </section>
 
-      {/* Section – Trading Education */}
-      <SectionWithMockup
-        title={
-          <>
-            Master the Markets,<br />
-            from Sitamarhi to the World.
-          </>
-        }
-        description={
-          <>
-            Bulls Trading Academy, based in Sitamarhi, Bihar, offers
-            expert-led courses in stock market trading, technical analysis,
-            and wealth creation strategies — designed for beginners
-            through to seasoned investors. Start your journey to financial freedom today.
-          </>
-        }
-        primaryImageSrc="/assets/featured.png"
-        secondaryImageSrc="/assets/featured2.png"
-      />
-
-      <Features />
-      <FeaturesSection />
+      <Features data={data?.features} />
       <StaggerEvents />
       <TestimonialsSplit />
-      <Casestudies />
+      <BrokerMarquee />
       <TraderBentoGrid />
       <TraderStatsHighlight />
-      <FeaturedSectionStats />
-      <TestimonialsSection />
       <div id="pricing">
         <PricingSection
-          plans={[
-            {
-              name: "BTC Community",
-              price: "0",
-              yearlyPrice: "0",
-              period: "month",
-              features: [
-                "Basic Price Action",
-                "Community Discord Access",
-                "Weekly Market Overview",
-                "Introductory Webinars",
-                "Free Trading Resources"
-              ],
-              description: "Kickstart your trading journey with the foundational knowledge and community support.",
-              buttonText: "Join for Free",
-              href: "#",
-            },
-            {
-              name: "BTC Pro",
-              price: "499",
-              yearlyPrice: "4999",
-              period: "month",
-              features: [
-                "Advanced BTC Pro Strategies",
-                "Live Trading Signals",
-                "Private Discord Channels",
-                "Bi-Weekly Group Mentorship",
-                "Portfolio Risk Analysis",
-                "Early Access to Tools"
-              ],
-              description: "The complete package for dedicated traders seeking consistent edges in the market.",
-              buttonText: "Upgrade to Pro",
-              href: "#",
-              isPopular: true,
-            },
-            {
-              name: "Inner Circle",
-              price: "1499",
-              yearlyPrice: "14999",
-              period: "month",
-              features: [
-                "1-on-1 Mentorship Sessions",
-                "Trading Floor Access",
-                "Prop Firm Funding Guidance",
-                "Direct Access to Mr. Rajat",
-                "Lifetime Strategy Updates",
-                "Exclusive Offline Meetups"
-              ],
-              description: "Exclusive access for traders aiming for institutional-level mastery and scale.",
-              buttonText: "Get Elite Access",
-              href: "#",
-            },
-          ]}
-          title="Master the Market with Bulls Trading Academy"
-          description={"Choose the level that fits your trading goals.\nJoin the most elite trading community in India today."}
+          plans={data?.pricing?.plans || []}
+          title={data?.pricing?.title || "Master the Market with Bulls Trading Academy"}
+          description={data?.pricing?.description || "Choose the level that fits your trading goals.\nJoin the most elite trading community in India today."}
         />
       </div>
       <div id="contact">
         <AcademyContactForm />
       </div>
-      <JoinMovementCTA />
+      <JoinMovementCTA data={data?.cta} />
 
       <div className="max-w-7xl mx-auto px-6">
         <SocialPresence />

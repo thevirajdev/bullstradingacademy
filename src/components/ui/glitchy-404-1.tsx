@@ -64,7 +64,7 @@ const shakeVariants5 = {
   },
 };
 
-const getVariants = (index: number) => {
+const getVariants = (index: number): any => {
   const variants = [
     shakeVariants1,
     shakeVariants2,

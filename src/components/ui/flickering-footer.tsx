@@ -320,9 +320,26 @@ export const siteConfig = {
 };
 
 export const FlickeringFooter = () => {
+  const [siteData, setSiteData] = useState(siteConfig)
   const tablet = useMediaQuery("(max-width: 1024px)");
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
-  const words = ["BULLS", "TRADING", "ACADEMY"];
+
+  useEffect(() => {
+    fetch('http://localhost:3000/api/settings/footer')
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.description) {
+          setSiteData({
+            hero: { description: data.description },
+            footerLinks: data.footerColumns || siteConfig.footerLinks,
+            gridText: data.gridText || "BULLS TRADING ACADEMY"
+          } as any)
+        }
+      })
+      .catch(console.error)
+  }, [])
+
+  const words = (siteData as any).gridText ? (siteData as any).gridText.split(" ") : ["BULLS", "TRADING", "ACADEMY"];
 
   useEffect(() => {
     if (!tablet) return;
@@ -341,7 +358,7 @@ export const FlickeringFooter = () => {
             <p className="text-xl font-bold text-black font-disket tracking-tighter uppercase">Bulls Trading Academy</p>
           </a>
           <p className="tracking-tight text-gray-500 font-medium font-geist leading-relaxed">
-            {siteConfig.hero.description}
+            {siteData.hero.description}
           </p>
           <div className="flex items-center gap-4">
              {/* Social links could go here */}
@@ -349,7 +366,7 @@ export const FlickeringFooter = () => {
         </div>
         <div className="pt-10 md:pt-0 md:w-1/2">
           <div className="flex flex-col items-start justify-start md:flex-row md:items-start md:justify-between gap-y-10 lg:pl-10">
-            {siteConfig.footerLinks.map((column, columnIndex) => (
+            {siteData.footerLinks.map((column, columnIndex) => (
               <ul key={columnIndex} className="flex flex-col gap-y-3">
                 <li className="mb-2 text-sm font-bold text-black font-disket uppercase tracking-widest">
                   {column.title}
@@ -375,12 +392,12 @@ export const FlickeringFooter = () => {
         <div className="absolute inset-0">
           <FlickeringGrid
             key={tablet ? words[currentWordIndex] : "full"} // Force re-render for text change
-            text={tablet ? words[currentWordIndex] : "BULLS TRADING ACADEMY"}
+            text={tablet ? words[currentWordIndex] : ((siteData as any).gridText || "BULLS TRADING ACADEMY")}
             fontSize={tablet ? 70 : 80}
             className="h-full w-full"
             squareSize={2}
             gridGap={tablet ? 2 : 4}
-            color="#000000"
+            color="#032110"
             maxOpacity={0.4}
             flickerChance={0.1}
           />

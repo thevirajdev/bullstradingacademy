@@ -1,39 +1,44 @@
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Calendar, MapPin, Clock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { NavHashLink } from 'react-router-hash-link'
 
-const EVENTS = [
-  {
-    id: 1,
-    title: "Sitamarhi Offline Trading Workshop",
-    date: "June 15, 2024",
-    time: "10:00 AM - 4:00 PM",
-    location: "Academy Headquarters, Sitamarhi",
-    type: "Offline",
-    status: "Open"
-  },
-  {
-    id: 2,
-    title: "Mastering Institutional Order Flow",
-    date: "June 22, 2024",
-    time: "8:00 PM - 10:00 PM",
-    location: "Zoom Live Stream",
-    type: "Online Webinar",
-    status: "Limited Seats"
-  },
-  {
-    id: 3,
-    title: "Elite Community Meetup & Networking",
-    date: "July 05, 2024",
-    time: "6:00 PM onwards",
-    location: "Patna Business Hub",
-    type: "Meetup",
-    status: "Registering"
-  }
-]
+interface EventData {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  type: string;
+  status: string;
+}
 
 export function Events() {
+  const [events, setEvents] = useState<EventData[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('http://localhost:3000/api/events')
+      .then(res => res.json())
+      .then(data => {
+        setEvents(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Failed to fetch events:", err);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="font-disket text-2xl animate-pulse">LOADING EVENTS...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen px-4 md:px-6 py-12 md:py-24 max-w-7xl mx-auto space-y-16 md:space-y-24">
       <motion.div
@@ -51,7 +56,7 @@ export function Events() {
       </motion.div>
 
       <div className="space-y-8">
-        {EVENTS.map((event, i) => (
+        {events.map((event, i) => (
           <motion.div
             key={event.id}
             initial={{ opacity: 0, x: -20 }}

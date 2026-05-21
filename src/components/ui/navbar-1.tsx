@@ -78,14 +78,15 @@ const Navbar1 = ({ show }: { show: boolean }) => {
 
         {/* Desktop CTA */}
         <div className="hidden md:block flex-shrink-0">
-          <NavHashLink
-            smooth
-            to="/#pricing"
-            whileHover={{ scale: 1.05 }}
-            className="inline-flex items-center justify-center px-6 py-1.5 text-sm text-white bg-black rounded-full hover:bg-gray-800 transition-colors font-disket font-bold tracking-wider"
-          >
-            JOIN NOW
-          </NavHashLink>
+          <motion.div whileHover={{ scale: 1.05 }}>
+            <NavHashLink
+              smooth
+              to="/#pricing"
+              className="inline-flex items-center justify-center px-6 py-1.5 text-sm text-brand-green bg-brand-gold rounded-full hover:bg-brand-green hover:text-brand-gold transition-colors font-disket font-bold tracking-wider"
+            >
+              JOIN NOW
+            </NavHashLink>
+          </motion.div>
         </div>
 
         {/* Mobile Button */}
@@ -136,7 +137,7 @@ const Navbar1 = ({ show }: { show: boolean }) => {
                   smooth
                   to="/#pricing"
                   onClick={toggleMenu}
-                  className="px-8 py-3 bg-black text-white rounded-full font-disket text-lg font-bold"
+                  className="px-8 py-3 bg-brand-gold text-brand-green hover:bg-brand-green hover:text-brand-gold transition-colors rounded-full font-disket text-lg font-bold"
                 >
                   JOIN NOW
                 </NavHashLink>

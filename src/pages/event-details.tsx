@@ -15,44 +15,71 @@ import {
   ChevronRight
 } from 'lucide-react'
 
-// Dummy data for event details
-const EVENT_DATA = {
-  title: "Sitamarhi Offline Trading Workshop",
-  description: "A comprehensive 1-day deep dive into Institutional Price Action and Risk Management. Join Mr. Rajat as he breaks down the secrets of the professional trading floor.",
-  details: "This workshop is designed for traders who want to transition from basic retail indicators to institutional order flow concepts. We will cover everything from liquidity hunts to market structure shifts.",
-  date: "June 15, 2024",
-  time: "10:00 AM - 4:00 PM",
-  location: "Academy Headquarters, Sitamarhi, Bihar",
-  fee: "₹4,999",
-  timeline: [
-    { time: "10:00 AM", title: "Introduction & Market Psychology", desc: "Understanding why most traders fail." },
-    { time: "11:30 AM", title: "Price Action Mastery", desc: "Naked charts and liquidity concepts." },
-    { time: "01:00 PM", title: "Lunch Break & Networking", desc: "Connect with fellow traders." },
-    { time: "02:00 PM", title: "Institutional Order Flow", desc: "Following the big money." },
-    { time: "03:30 PM", title: "Q&A & Certification", desc: "Personalized strategy review." }
-  ],
-  guidelines: [
-    "Participants must bring their own laptops.",
-    "Basic knowledge of candlesticks is recommended.",
-    "Mobile phones should be on silent during sessions.",
-    "Recording of the session is strictly prohibited."
-  ],
-  support: {
-    phone: "+91 98765 43210",
-    email: "support@bullstrading.academy",
-    whatsapp: "+91 98765 43210"
-  }
-}
+// Initial state placeholder
+const INITIAL_EVENT_DATA = null;
 
 export function EventDetails() {
   const { id } = useParams()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('about')
+  const [formData, setFormData] = useState({ name: '', phone: '', email: '', experience: 'Beginner' })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSuccess, setIsSuccess] = useState(false)
 
-  // Scroll to top on load
+  const [eventData, setEventData] = useState<any>(INITIAL_EVENT_DATA)
+
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [])
+    if (id) {
+      fetch(`http://localhost:3000/api/events/${id}`)
+        .then(res => res.json())
+        .then(data => {
+          // Parse JSON strings to objects
+          if (typeof data.timeline === 'string') data.timeline = JSON.parse(data.timeline || '[]');
+          if (typeof data.guidelines === 'string') data.guidelines = JSON.parse(data.guidelines || '[]');
+          if (typeof data.support === 'string') data.support = JSON.parse(data.support || '{}');
+          if (typeof data.organizedBy === 'string') data.organizedBy = JSON.parse(data.organizedBy || '{}');
+          setEventData(data)
+        })
+        .catch(console.error)
+    }
+  }, [id])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('http://localhost:3000/api/leads/public', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          source: `Event: ${eventData.title}`,
+          status: 'Pending',
+          notes: `Experience: ${formData.experience}`
+        })
+      });
+      if (res.ok) {
+        setIsSuccess(true);
+      } else {
+        alert("Registration failed. Please try again.");
+      }
+    } catch (err) {
+      alert("Failed to submit. Check connection.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (!eventData) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="font-disket text-2xl animate-pulse">LOADING...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-transparent pb-32">
@@ -75,17 +102,17 @@ export function EventDetails() {
           >
             <div className="flex items-center gap-3">
               <span className="px-4 py-1 bg-blue-600 text-white rounded-full text-[10px] font-bold font-disket uppercase tracking-widest">
-                OFFLINE WORKSHOP
+                {eventData.type || "OFFLINE WORKSHOP"}
               </span>
               <span className="px-4 py-1 bg-green-100 text-green-700 rounded-full text-[10px] font-bold font-disket uppercase tracking-widest">
-                OPEN
+                {eventData.status || "OPEN"}
               </span>
             </div>
             <h1 className="text-5xl md:text-7xl font-bold font-disket tracking-tighter uppercase text-black leading-none">
-              {EVENT_DATA.title}
+              {eventData.title}
             </h1>
             <p className="text-xl text-gray-600 font-geist leading-relaxed max-w-2xl">
-              {EVENT_DATA.description}
+              {eventData.description}
             </p>
           </motion.div>
 
@@ -94,25 +121,25 @@ export function EventDetails() {
             <div className="space-y-1">
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest font-disket">Date</p>
               <div className="flex items-center gap-2 text-black font-bold font-geist">
-                <Calendar className="size-4" /> {EVENT_DATA.date}
+                <Calendar className="size-4" /> {eventData.date}
               </div>
             </div>
             <div className="space-y-1">
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest font-disket">Time</p>
               <div className="flex items-center gap-2 text-black font-bold font-geist">
-                <Clock className="size-4" /> {EVENT_DATA.time}
+                <Clock className="size-4" /> {eventData.time}
               </div>
             </div>
             <div className="space-y-1">
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest font-disket">Location</p>
               <div className="flex items-center gap-2 text-black font-bold font-geist">
-                <MapPin className="size-4" /> Sitamarhi
+                <MapPin className="size-4" /> {eventData.location}
               </div>
             </div>
             <div className="space-y-1">
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest font-disket">Fee</p>
               <div className="flex items-center gap-2 text-blue-600 font-black font-geist text-xl">
-                {EVENT_DATA.fee}
+                {eventData.fee}
               </div>
             </div>
           </div>
@@ -147,7 +174,7 @@ export function EventDetails() {
                     className="space-y-6 text-gray-600 font-geist text-lg leading-relaxed"
                   >
                     <h3 className="text-2xl font-bold text-black font-disket uppercase">About Event</h3>
-                    <p>{EVENT_DATA.details}</p>
+                    <p>{eventData.details}</p>
                     <div className="p-8 bg-gray-50 rounded-[32px] space-y-4">
                       <h4 className="font-bold text-black font-disket uppercase text-sm">What you will learn:</h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -172,7 +199,7 @@ export function EventDetails() {
                   >
                     <h3 className="text-2xl font-bold text-black font-disket uppercase">Event Schedule</h3>
                     <div className="relative space-y-12 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-gray-100">
-                      {EVENT_DATA.timeline.map((item, i) => (
+                      {eventData.timeline?.map((item: any, i: number) => (
                         <div key={i} className="relative pl-12 group">
                           <div className="absolute left-0 top-1.5 size-6 rounded-full bg-white border-4 border-black z-10 group-hover:scale-125 transition-transform" />
                           <div className="space-y-2">
@@ -196,7 +223,7 @@ export function EventDetails() {
                   >
                     <h3 className="text-2xl font-bold text-black font-disket uppercase">Important Info</h3>
                     <div className="grid grid-cols-1 gap-4">
-                      {EVENT_DATA.guidelines.map((text, i) => (
+                      {eventData.guidelines?.map((text: string, i: number) => (
                         <div key={i} className="p-6 bg-white border border-gray-100 rounded-2xl flex items-start gap-4">
                           <Info className="size-6 text-black flex-shrink-0" />
                           <p className="text-gray-600 font-geist font-medium">{text}</p>
@@ -221,11 +248,11 @@ export function EventDetails() {
                         <div className="space-y-4">
                           <div className="flex items-center gap-4">
                             <Phone className="size-5 text-gray-400" />
-                            <span className="font-geist">{EVENT_DATA.support.phone}</span>
+                            <span className="font-geist">{eventData.support?.phone}</span>
                           </div>
                           <div className="flex items-center gap-4">
                             <Mail className="size-5 text-gray-400" />
-                            <span className="font-geist">{EVENT_DATA.support.email}</span>
+                            <span className="font-geist">{eventData.support?.email}</span>
                           </div>
                         </div>
                       </div>
@@ -250,16 +277,16 @@ export function EventDetails() {
             <div className="p-8 bg-white border border-gray-100 rounded-[40px] shadow-2xl shadow-black/5 space-y-8">
               <div className="space-y-2 text-center">
                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest font-disket">Registration Fee</p>
-                <h3 className="text-5xl font-black text-black font-geist tracking-tighter">{EVENT_DATA.fee}</h3>
+                <h3 className="text-5xl font-black text-black font-geist tracking-tighter">{eventData.fee}</h3>
               </div>
 
               <div className="space-y-4 pt-4 border-t border-gray-50">
                 <div className="flex items-center justify-between text-sm font-geist text-gray-500">
                   <span>Available Seats</span>
-                  <span className="text-black font-bold">12 / 50</span>
+                  <span className="text-black font-bold">{eventData.seatsTotal - eventData.seatsBooked} / {eventData.seatsTotal}</span>
                 </div>
                 <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                  <div className="w-[24%] h-full bg-blue-600 rounded-full" />
+                  <div className="h-full bg-blue-600 rounded-full" style={{ width: `${(eventData.seatsBooked / eventData.seatsTotal) * 100}%` }} />
                 </div>
               </div>
 
@@ -281,8 +308,8 @@ export function EventDetails() {
               <div className="flex items-center gap-4">
                 <img src="/assets/logo.webp" className="size-12 object-contain" alt="Logo" />
                 <div>
-                  <p className="font-bold font-disket text-black uppercase text-sm">Bulls Academy</p>
-                  <p className="text-xs text-gray-500 font-geist">Sitamarhi, Bihar</p>
+                  <p className="font-bold font-disket text-black uppercase text-sm">{eventData.organizedBy?.name || "Bulls Academy"}</p>
+                  <p className="text-xs text-gray-500 font-geist">{eventData.organizedBy?.location || "Sitamarhi, Bihar"}</p>
                 </div>
               </div>
             </div>
@@ -332,30 +359,49 @@ export function EventDetails() {
                   </div>
                 </div>
 
-                <div className="md:col-span-3 p-10 space-y-8">
-                  <div className="space-y-6">
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400 font-disket">Full Name</label>
-                      <input type="text" className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:border-black outline-none font-geist" placeholder="Enter your name" />
+                <div className="md:col-span-3 p-10 space-y-8 flex flex-col justify-center">
+                  {isSuccess ? (
+                    <div className="text-center space-y-6">
+                      <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <CheckCircle2 className="size-8 text-blue-600" />
+                      </div>
+                      <h4 className="text-2xl font-bold font-disket uppercase text-black">Registration Submitted!</h4>
+                      <p className="text-gray-500 font-geist">Your registration is currently pending shortlisting. We have sent an email with details. Once verified, you will receive a payment link.</p>
+                      <button onClick={() => setIsModalOpen(false)} className="px-8 py-3 bg-black text-white rounded-full font-disket text-xs font-bold tracking-widest uppercase hover:scale-[1.02] transition-transform">
+                        CLOSE
+                      </button>
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400 font-disket">WhatsApp Number</label>
-                      <input type="tel" className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:border-black outline-none font-geist" placeholder="+91 00000 00000" />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400 font-disket">Trading Experience</label>
-                      <select className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:border-black outline-none font-geist appearance-none">
-                        <option>Beginner</option>
-                        <option>Intermediate</option>
-                        <option>Advanced</option>
-                      </select>
-                    </div>
-                  </div>
+                  ) : (
+                    <form onSubmit={handleSubmit} className="space-y-8">
+                      <div className="space-y-6">
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400 font-disket">Full Name</label>
+                          <input required type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:border-black outline-none font-geist" placeholder="Enter your name" />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400 font-disket">Email</label>
+                          <input required type="email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:border-black outline-none font-geist" placeholder="Enter your email" />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400 font-disket">WhatsApp Number</label>
+                          <input required type="tel" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:border-black outline-none font-geist" placeholder="+91 00000 00000" />
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-bold uppercase tracking-widest text-gray-400 font-disket">Trading Experience</label>
+                          <select value={formData.experience} onChange={e => setFormData({...formData, experience: e.target.value})} className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:border-black outline-none font-geist appearance-none">
+                            <option>Beginner</option>
+                            <option>Intermediate</option>
+                            <option>Advanced</option>
+                          </select>
+                        </div>
+                      </div>
 
-                  <button className="w-full py-5 bg-black text-white rounded-full font-disket font-bold text-xs tracking-widest hover:scale-[1.02] transition-all shadow-lg shadow-black/20">
-                    CONTINUE TO PAYMENT
-                  </button>
-                  <p className="text-[10px] text-center text-gray-400 font-geist px-4 uppercase tracking-tighter">By registering, you agree to our terms and conditions.</p>
+                      <button disabled={isSubmitting} type="submit" className="w-full py-5 bg-black text-white rounded-full font-disket font-bold text-xs tracking-widest hover:scale-[1.02] transition-all shadow-lg shadow-black/20 disabled:opacity-50">
+                        {isSubmitting ? 'SUBMITTING...' : 'SUBMIT REGISTRATION'}
+                      </button>
+                      <p className="text-[10px] text-center text-gray-400 font-geist px-4 uppercase tracking-tighter">By registering, you agree to our terms and conditions.</p>
+                    </form>
+                  )}
                 </div>
               </div>
             </motion.div>

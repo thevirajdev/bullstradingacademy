@@ -43,44 +43,11 @@ export default function FeaturedSectionStats() {
             <p className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight">500+</p>
             <p className="text-gray-500 text-xs sm:text-sm font-medium uppercase tracking-wider font-geist">Live Sessions</p>
           </div>
-          <div className="space-y-1">
-            <p className="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight">0.1s</p>
-            <p className="text-gray-500 text-xs sm:text-sm font-medium uppercase tracking-wider font-geist">Analysis Speed</p>
-          </div>
+
         </div>
       </div>
 
-      {/* Area Chart */}
-      <div className="w-full h-64 sm:h-80 mt-16 bg-white/40 backdrop-blur-sm rounded-3xl p-4 border border-gray-200/50 shadow-sm overflow-hidden">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data}>
-            <defs>
-              <linearGradient id="colorBlue" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#2563eb" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <Tooltip 
-              contentStyle={{ 
-                backgroundColor: 'rgba(255, 255, 255, 0.8)', 
-                backdropFilter: 'blur(8px)',
-                borderRadius: '12px',
-                border: '1px solid #e5e7eb',
-                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
-              }}
-            />
-            <Area
-              type="monotone"
-              dataKey="value"
-              stroke="#2563eb"
-              strokeWidth={3}
-              fillOpacity={1}
-              fill="url(#colorBlue)"
-              animationDuration={2000}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+
     </section>
   );
 }

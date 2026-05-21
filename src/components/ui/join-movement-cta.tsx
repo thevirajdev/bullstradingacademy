@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export default function JoinMovementCTA() {
+export default function JoinMovementCTA({ data }: { data?: any }) {
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -16,19 +16,19 @@ export default function JoinMovementCTA() {
     },
   };
 
-  const itemVariants = {
+  const itemVariants: any = {
     hidden: { y: 40, opacity: 0 },
     visible: {
       y: 0,
       opacity: 1,
       transition: {
         duration: 0.8,
-        ease: [0.16, 1, 0.3, 1], // Custom cubic-bezier for smooth feel
+        ease: "easeOut", // Custom cubic-bezier for smooth feel
       },
     },
   };
 
-  const shapeVariants = (delay: number) => ({
+  const shapeVariants = (delay: number): any => ({
     hidden: { scale: 0, opacity: 0 },
     visible: {
       scale: 1,
@@ -111,7 +111,6 @@ export default function JoinMovementCTA() {
         className="relative z-10 flex flex-col items-center text-center"
       >
         <motion.span
-          variants={itemVariants}
           className="text-[10px] md:text-xs font-bold tracking-[0.4em] text-gray-400 font-disket uppercase mb-10"
         >
           Bulls Trading Academy
@@ -123,7 +122,7 @@ export default function JoinMovementCTA() {
         >
           Join the<br />
           <motion.span 
-            className="text-blue-600 block sm:inline mt-2 sm:mt-0"
+            className="text-brand-gold block sm:inline mt-2 sm:mt-0"
             animate={{ opacity: [1, 0.7, 1] }}
             transition={{ duration: 2, repeat: Infinity }}
           >
@@ -135,15 +134,19 @@ export default function JoinMovementCTA() {
           variants={itemVariants}
           className="flex flex-col sm:flex-row items-center gap-6"
         >
-          <Button className="h-16 px-14 rounded-full bg-black text-white hover:bg-gray-900 font-disket uppercase text-[10px] tracking-[0.25em] font-bold shadow-2xl transition-all hover:scale-110 active:scale-95 group overflow-hidden relative">
-            <span className="relative z-10">Become a Trader</span>
-            <motion.div 
-              className="absolute inset-0 bg-blue-600/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
-            />
-          </Button>
-          <Button variant="outline" className="h-16 px-14 rounded-full border-gray-200 bg-white/50 backdrop-blur-sm text-black hover:bg-gray-50 font-disket uppercase text-[10px] tracking-[0.25em] font-bold shadow-sm transition-all hover:scale-110 active:scale-95">
-            Discover More
-          </Button>
+          <a href={data?.primaryButtonUrl || "#contact"}>
+            <Button className="h-16 px-14 rounded-full bg-brand-gold text-brand-green hover:bg-white hover:text-black font-disket uppercase text-[10px] tracking-[0.25em] font-bold shadow-2xl transition-all hover:scale-110 active:scale-95 group overflow-hidden relative">
+              <span className="relative z-10">{data?.primaryButtonText || "Become a Trader"}</span>
+              <motion.div 
+                className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+              />
+            </Button>
+          </a>
+          <a href={data?.secondaryButtonUrl || "#"}>
+            <Button variant="outline" className="h-16 px-14 rounded-full border-brand-gold bg-transparent text-brand-gold hover:bg-brand-gold/10 font-disket uppercase text-[10px] tracking-[0.25em] font-bold shadow-sm transition-all hover:scale-110 active:scale-95">
+              {data?.secondaryButtonText || "Discover More"}
+            </Button>
+          </a>
         </motion.div>
       </motion.div>
     </section>

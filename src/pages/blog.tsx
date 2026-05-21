@@ -1,73 +1,17 @@
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 
-const POSTS = [
-  {
-    id: 1,
-    title: "Mastering Price Action in Volatile Markets",
-    date: "May 10, 2024",
-    category: "Technical Analysis",
-    excerpt: "Learn how to filter out the noise and find high-probability setups during market turbulence..."
-  },
-  {
-    id: 2,
-    title: "The Psychology of a Winning Trader",
-    date: "May 08, 2024",
-    category: "Mindset",
-    excerpt: "Why 90% of trading is mental, and how you can train your brain to follow your plan..."
-  },
-  {
-    id: 3,
-    title: "Prop Firm Secrets: How to Pass Your First Challenge",
-    date: "May 05, 2024",
-    category: "Mentorship",
-    excerpt: "A step-by-step guide to passing prop firm evaluations and getting funded with institutional capital..."
-  },
-  {
-    id: 4,
-    title: "Understanding Order Blocks and Liquidity",
-    date: "May 02, 2024",
-    category: "SMC Concepts",
-    excerpt: "Dive deep into institutional order flow and learn how big players move the markets..."
-  },
-  {
-    id: 5,
-    title: "Risk Management: The ONLY Holy Grail",
-    date: "April 28, 2024",
-    category: "Fundamentals",
-    excerpt: "Without risk management, you are just gambling. Discover our 1% rule and position sizing..."
-  },
-  {
-    id: 6,
-    title: "The Future of Crypto Assets in 2025",
-    date: "April 25, 2024",
-    category: "Crypto",
-    excerpt: "An analysis of macro trends and where we see the next big move in the digital asset space..."
-  },
-  {
-    id: 7,
-    title: "Day Trading vs Swing Trading: Which fits you?",
-    date: "April 20, 2024",
-    category: "Strategy",
-    excerpt: "Choosing the right trading style depends on your personality and lifestyle. Let's break it down..."
-  },
-  {
-    id: 8,
-    title: "How to Build a Professional Trading Plan",
-    date: "April 15, 2024",
-    category: "Mentorship",
-    excerpt: "A look inside the trading journals of our top students and how they structure their day..."
-  },
-  {
-    id: 9,
-    title: "Indicators are LIES: Why you should use Naked Charts",
-    date: "April 10, 2024",
-    category: "Technical Analysis",
-    excerpt: "Why RSI, MACD, and Bollinger Bands are lagging, and why price is the only truth..."
-  }
-]
-
 export function Blog() {
+  const [posts, setPosts] = useState<any[]>([])
+
+  useEffect(() => {
+    fetch('http://localhost:3000/api/blogs')
+      .then(res => res.json())
+      .then(data => setPosts(data.filter((p: any) => p.status === 'Published')))
+      .catch(console.error)
+  }, [])
+
   return (
     <div className="min-h-screen px-4 md:px-6 py-12 md:py-24 max-w-7xl mx-auto space-y-12 md:space-y-20">
       <motion.div
@@ -83,7 +27,7 @@ export function Blog() {
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {POSTS.map((post, i) => (
+        {posts.map((post, i) => (
           <Link key={post.id} to={`/blog/${post.id}`} className="flex">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -103,7 +47,17 @@ export function Blog() {
                 </p>
               </div>
               <div className="pt-8 mt-auto flex items-center justify-between border-t border-gray-50">
-                <span className="text-sm text-gray-400 font-geist">{post.date}</span>
+                <div className="flex items-center gap-4">
+                  <span className="text-[10px] text-gray-400 font-geist">{post.date}</span>
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1 text-[10px] text-gray-400 font-bold uppercase">
+                      <span className="size-1 bg-gray-300 rounded-full" /> {post.likes} Likes
+                    </div>
+                    <div className="flex items-center gap-1 text-[10px] text-gray-400 font-bold uppercase">
+                      <span className="size-1 bg-gray-300 rounded-full" /> {post.comments} Comments
+                    </div>
+                  </div>
+                </div>
                 <span className="font-disket font-bold text-xs uppercase tracking-wider text-black group-hover:translate-x-1 transition-transform">Read More →</span>
               </div>
             </motion.div>

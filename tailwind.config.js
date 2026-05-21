@@ -6,6 +6,25 @@ export default {
   ],
   theme: {
     extend: {
+      colors: {
+        brand: {
+          green: '#032110',
+          gold: '#bf9c5c'
+        },
+        blue: {
+          50: '#fdfbf7',
+          100: '#f9f5ea',
+          200: '#f0e6d1',
+          300: '#e4d1b1',
+          400: '#d5b98c',
+          500: '#bf9c5c', // The gold color for main accents
+          600: '#bf9c5c', // The gold color (replacing blue-600)
+          700: '#032110', // The dark green color for hover/darker accents
+          800: '#032110',
+          900: '#032110',
+          950: '#032110',
+        },
+      },
       fontFamily: {
         bebas: ['Bebas Neue', 'cursive'],
         inter: ['Inter', 'sans-serif'],

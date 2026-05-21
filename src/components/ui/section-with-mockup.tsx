@@ -28,11 +28,11 @@ const SectionWithMockup: React.FC<SectionWithMockupProps> = ({
         },
     };
 
-    const itemVariants = {
+    const itemVariants: any = {
         hidden: { opacity: 0, y: 60, scale: 0.97, filter: "blur(6px)" },
         visible: {
             opacity: 1, y: 0, scale: 1, filter: "blur(0px)",
-            transition: { duration: 0.85, ease: [0.25, 0.46, 0.45, 0.94] }
+            transition: { duration: 0.85, ease: "easeOut" }
         },
     };
 

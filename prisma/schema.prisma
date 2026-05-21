@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Below are models for the static content
+
+model Event {
+  id          String   @id @default(cuid())
+  title       String
+  date        String
+  time        String
+  location    String
+  type        String   @default("Offline")
+  status      String   @default("Open")
+  description String?
+  details     String?
+  fee         String?
+  seatsTotal  Int      @default(0)
+  seatsBooked Int      @default(0)
+  timeline    String?  // JSON string
+  guidelines  String?  // JSON string
+  support     String?  // JSON string
+  organizedBy String?  // JSON string
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  title       String
+  category    String   @default("Technical Analysis")
+  content     String
+  author      String
+  date        String
+  imageUrl    String?
+  status      String   @default("Published")
+  excerpt     String?
+  views       Int      @default(0)
+  likes       Int      @default(0)
+  comments    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  name        String
+  role        String
+  content     String
+  avatarUrl   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ContentBlock {
+  id          String   @id @default(cuid())
+  section     String   @unique // e.g. "hero", "about", "contact"
+  title       String
+  subtitle    String?
+  content     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String   // JSON string
+  updatedAt DateTime @updatedAt
+}
+
+model Inquiry {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  subject     String
+  message     String
+  date        String
+  time        String
+  status      String   @default("New")
+  isStarred   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// --- CRM & LMS MODELS ---
+
+model Lead {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String
+  score       Int      @default(0)
+  status      String   @default("New")
+  source      String   @default("Direct")
+  tags        String   @default("[]") // JSON string of tags
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Form {
+  id          String   @id @default(cuid())
+  name        String
+  active      Boolean  @default(true)
+  fields      String   @default("[]") // JSON string of fields
+  views       Int      @default(0)
+  submissions Int      @default(0)
+  conversion  Float    @default(0)
+  responses   FormResponse[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model FormResponse {
+  id        String   @id @default(cuid())
+  formId    String
+  form      Form     @relation(fields: [formId], references: [id])
+  data      String   // JSON string of { fieldName: value }
+  createdAt DateTime @default(now())
+}
+
+model Enrollment {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  phone         String
+  paymentType   String   // "One Time" or "EMI"
+  amount        Int
+  status        String   @default("Pending") // Pending, Completed, Failed
+  paymentId     String?  // Razorpay or Snapmint ID
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Student {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String
+  program     String
+  status      String   @default("Active")
+  batchId     String?
+  batch       Batch?   @relation(fields: [batchId], references: [id])
+  payments    Payment[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Batch {
+  id          String   @id @default(cuid())
+  name        String
+  program     String
+  mentor      String
+  startDate   String
+  endDate     String
+  maxCapacity Int      @default(50)
+  status      String   @default("Upcoming")
+  days        String   @default("Mon, Wed, Fri")
+  students    Student[]
+  classes     LiveClass[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model LiveClass {
+  id          String   @id @default(cuid())
+  title       String
+  date        String
+  time        String
+  duration    String
+  platform    String   @default("Google Meet")
+  link        String?
+  status      String   @default("Scheduled")
+  batchId     String
+  batch       Batch    @relation(fields: [batchId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  amount      String
+  method      String
+  status      String   @default("Pending")
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id])
+  isEmi       Boolean  @default(false)
+  emiNextDue  String?
+  emiPaid     Int      @default(0)
+  emiTotal    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

@@ -4,36 +4,42 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Activity, BookOpen, LineChart, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
 
-const featuresData = [
+const DEFAULT_FEATURES = [
   {
     id: 0,
     title: "Comprehensive Curriculum",
-    icon: BookOpen,
     image: "/assets/course.png",
   },
   {
     id: 1,
     title: "Live Market Sessions",
-    icon: Activity,
     image: "/assets/live.png",
   },
   {
     id: 2,
     title: "Advanced Analytics",
-    icon: LineChart,
     image: "/assets/advance.png",
   },
   {
     id: 3,
     title: "Risk Management",
-    icon: ShieldCheck,
     image: "/assets/risk.png",
   }
 ];
 
-export function Features() {
+const ICONS = [BookOpen, Activity, LineChart, ShieldCheck];
+
+export function Features({ data }: { data?: any }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  let featuresList = data?.items && data.items.length > 0 ? data.items : DEFAULT_FEATURES;
+  if (typeof featuresList[0] === 'string') {
+    featuresList = featuresList.map((str: string, idx: number) => ({
+      title: str,
+      image: DEFAULT_FEATURES[idx % DEFAULT_FEATURES.length].image
+    }));
+  }
 
   // Track scroll over this entire section
   const { scrollYProgress } = useScroll({
@@ -43,9 +49,8 @@ export function Features() {
 
   // Whenever scrollYProgress changes, update activeIndex (0 to 3)
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    // 4 sections, each takes 0.25 of the scroll progress
-    let newIndex = Math.floor(latest * 4);
-    if (newIndex > 3) newIndex = 3;
+    let newIndex = Math.floor(latest * featuresList.length);
+    if (newIndex >= featuresList.length) newIndex = featuresList.length - 1;
     if (newIndex < 0) newIndex = 0;
     
     if (newIndex !== activeIndex) {
@@ -64,7 +69,7 @@ export function Features() {
     const scrollableHeight = containerHeight - window.innerHeight;
     
     // Scroll to the exact position that triggers this index
-    const targetScrollY = containerTop + (scrollableHeight * (index / 3));
+    const targetScrollY = containerTop + (scrollableHeight * (index / (featuresList.length - 1 || 1)));
     
     window.scrollTo({
       top: targetScrollY,
@@ -88,7 +93,7 @@ export function Features() {
                 <h2 
                     className="text-2xl font-bold md:text-4xl lg:text-5xl text-[#111] font-disket uppercase" 
                 >
-                    Why Choose Us
+                    {data?.title || "Why Choose Us"}
                 </h2>
                 <p 
                     className="mt-2 md:mt-6 text-[#444] text-[10px] md:text-sm font-geist"
@@ -99,15 +104,16 @@ export function Features() {
               
               {/* List with styling exactly from the original component */}
               <ul className="mt-4 md:mt-8 divide-y border-y border-black/10 *:flex *:items-center *:gap-2 md:*:gap-3 *:py-2 md:*:py-3 *:cursor-pointer *:transition-all *:duration-300">
-                {featuresData.map((feature, idx) => {
+                {featuresList.map((feature: any, idx: number) => {
                   const isActive = activeIndex === idx;
+                  const Icon = ICONS[idx % ICONS.length];
                   return (
                     <li 
-                      key={feature.id}
+                      key={idx}
                       onClick={() => handleFeatureClick(idx)}
                       className={isActive ? "text-[#111] font-bold bg-black/5 px-2 rounded text-[10px] md:text-sm font-disket uppercase" : "text-gray-500 hover:text-gray-800 px-2 rounded text-[10px] md:text-sm font-disket uppercase"}
                     >
-                      <feature.icon className={`size-3 md:size-5 ${isActive ? 'text-black' : 'text-gray-400'}`} />
+                      <Icon className={`size-3 md:size-5 ${isActive ? 'text-black' : 'text-gray-400'}`} />
                       {feature.title}
                     </li>
                   );
@@ -125,9 +131,9 @@ export function Features() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.5, ease: "easeOut" }}
-                    src={featuresData[activeIndex].image} 
+                    src={featuresList[activeIndex]?.image} 
                     className="w-full h-auto max-h-[40vh] md:max-h-none object-contain block rounded-[10px] md:rounded-[15px]" 
-                    alt={featuresData[activeIndex].title} 
+                    alt={featuresList[activeIndex]?.title} 
                   />
                 </AnimatePresence>
               </div>
