@@ -22,10 +22,10 @@ model Event {
   fee         String?
   seatsTotal  Int      @default(0)
   seatsBooked Int      @default(0)
-  timeline    String?  // JSON string
-  guidelines  String?  // JSON string
-  support     String?  // JSON string
-  organizedBy String?  // JSON string
+  timeline    String?  @db.Text
+  guidelines  String?  @db.Text
+  support     String?  @db.Text
+  organizedBy String?  @db.Text
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -34,7 +34,7 @@ model BlogPost {
   id          String   @id @default(cuid())
   title       String
   category    String   @default("Technical Analysis")
-  content     String
+  content     String   @db.LongText
   author      String
   date        String
   imageUrl    String?
@@ -51,7 +51,7 @@ model Testimonial {
   id          String   @id @default(cuid())
   name        String
   role        String
-  content     String
+  content     String   @db.Text
   avatarUrl   String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -62,7 +62,7 @@ model ContentBlock {
   section     String   @unique // e.g. "hero", "about", "contact"
   title       String
   subtitle    String?
-  content     String
+  content     String   @db.LongText
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -70,7 +70,7 @@ model ContentBlock {
 model Setting {
   id        String   @id @default(cuid())
   key       String   @unique
-  value     String   // JSON string
+  value     String   @db.LongText
   updatedAt DateTime @updatedAt
 }
 
@@ -79,7 +79,7 @@ model Inquiry {
   name        String
   email       String
   subject     String
-  message     String
+  message     String   @db.Text
   date        String
   time        String
   status      String   @default("New")
@@ -98,8 +98,8 @@ model Lead {
   score       Int      @default(0)
   status      String   @default("New")
   source      String   @default("Direct")
-  tags        String   @default("[]") // JSON string of tags
-  notes       String?
+  tags        String   @default("[]") @db.Text
+  notes       String?  @db.Text
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -108,7 +108,7 @@ model Form {
   id          String   @id @default(cuid())
   name        String
   active      Boolean  @default(true)
-  fields      String   @default("[]") // JSON string of fields
+  fields      String   @default("[]") @db.LongText
   views       Int      @default(0)
   submissions Int      @default(0)
   conversion  Float    @default(0)
@@ -121,7 +121,7 @@ model FormResponse {
   id        String   @id @default(cuid())
   formId    String
   form      Form     @relation(fields: [formId], references: [id])
-  data      String   // JSON string of { fieldName: value }
+  data      String   @db.LongText
   createdAt DateTime @default(now())
 }
 

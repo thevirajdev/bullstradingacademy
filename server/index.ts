@@ -15,7 +15,12 @@ const __dirname = path.dirname(__filename);
 dotenv.config();
 
 const app = express();
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({
+  errorFormat: 'minimal',
+  datasources: {
+    db: { url: process.env.DATABASE_URL }
+  }
+});
 const PORT = process.env.PORT || 3000;
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key-123';
@@ -294,7 +299,12 @@ app.get('/api/settings/:section', async (req, res) => {
       where: { section }
     });
     if (block) {
-      res.json(JSON.parse(block.content));
+      try {
+        res.json(JSON.parse(block.content));
+      } catch (e) {
+        console.error(`Invalid JSON in block ${section}:`, e);
+        res.json({});
+      }
     } else {
       res.status(404).json({ error: 'Not found' });
     }
@@ -314,7 +324,11 @@ app.post('/api/settings/:section', authenticateAdmin, async (req, res) => {
       update: { content, title: section },
       create: { section, title: section, content }
     });
-    res.json(JSON.parse(block.content));
+    try {
+      res.json(JSON.parse(block.content));
+    } catch (e) {
+      res.json(req.body);
+    }
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Failed to update settings' });
@@ -916,8 +930,6 @@ app.put('/api/knowledge', authenticateAdmin, async (req, res) => {
     res.status(500).json({ error: 'Failed to write knowledge file' });
   }
 });
-
-app.get('/api/test', (req, res) => res.send('test'));
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
