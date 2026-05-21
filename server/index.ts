@@ -887,6 +887,33 @@ app.get('/api/forms/:id/responses', authenticateAdmin, async (req, res) => {
   }
 });
 
+import fs from 'fs';
+import path from 'path';
+
+app.get('/api/knowledge', authenticateAdmin, async (req, res) => {
+  try {
+    const filePath = path.join(__dirname, 'knowledge.txt');
+    if (fs.existsSync(filePath)) {
+      const content = fs.readFileSync(filePath, 'utf-8');
+      res.json({ content });
+    } else {
+      res.json({ content: '' });
+    }
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to read knowledge file' });
+  }
+});
+
+app.put('/api/knowledge', authenticateAdmin, async (req, res) => {
+  try {
+    const filePath = path.join(__dirname, 'knowledge.txt');
+    fs.writeFileSync(filePath, req.body.content || '', 'utf-8');
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to write knowledge file' });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
