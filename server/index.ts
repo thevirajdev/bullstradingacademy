@@ -31,32 +31,42 @@ const razorpayInstance = new Razorpay({
   key_secret: process.env.RAZORPAY_KEY_SECRET || 'dummysecret'
 });
 
-const smtpPort = Number(process.env.SMTP_PORT) || 587;
+const smtpHost = process.env.SMTP_HOST || 'smtp.hostinger.com';
+const smtpPort = Number(process.env.SMTP_PORT) || 465;
+const smtpUser = process.env.SMTP_USER || '';
+const smtpPass = process.env.SMTP_PASS || '';
+
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.hostinger.com',
+  host: smtpHost,
   port: smtpPort,
-  secure: smtpPort === 465, // true only for port 465
-  auth: {
-    user: process.env.SMTP_USER || '',
-    pass: process.env.SMTP_PASS || ''
-  },
+  secure: smtpPort === 465,
+  auth: { user: smtpUser, pass: smtpPass },
   tls: { rejectUnauthorized: false },
-  connectionTimeout: 10000,
-  greetingTimeout: 10000,
-  socketTimeout: 15000
+  connectionTimeout: 15000,
+  greetingTimeout: 15000,
+  socketTimeout: 20000
 });
 
-// Helper: send email without throwing (fire-and-forget with logging)
-async function sendMailSafe(options: nodemailer.SendMailOptions): Promise<void> {
-  if (!process.env.SMTP_USER) {
-    console.log('Skipping email (SMTP_USER not configured)');
-    return;
-  }
-  try {
-    await transporter.sendMail(options);
-  } catch (err: any) {
-    console.error('Email send error (non-fatal):', err.message);
-  }
+// Verify SMTP on startup (non-blocking)
+if (smtpUser) {
+  transporter.verify().then(() => {
+    console.log(`✉  SMTP ready on ${smtpHost}:${smtpPort}`);
+  }).catch((err: Error) => {
+    console.warn(`⚠  SMTP not available (${smtpHost}:${smtpPort}): ${err.message}`);
+    console.warn('   Emails will be skipped. Check SMTP credentials / firewall.');
+  });
+}
+
+// Helper: send email in background — never blocks API responses
+function sendMailSafe(options: nodemailer.SendMailOptions): void {
+  if (!smtpUser) return; // silently skip if not configured
+  setImmediate(async () => {
+    try {
+      await transporter.sendMail(options);
+    } catch (err: any) {
+      console.error('Email send error (non-fatal):', err.message);
+    }
+  });
 }
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
