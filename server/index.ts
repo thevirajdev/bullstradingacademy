@@ -5,7 +5,8 @@ import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
 import Razorpay from 'razorpay';
 import nodemailer from 'nodemailer';
-
+import fs from 'fs';
+import path from 'path';
 dotenv.config();
 
 const app = express();
@@ -886,9 +887,6 @@ app.get('/api/forms/:id/responses', authenticateAdmin, async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch responses' });
   }
 });
-
-import fs from 'fs';
-import path from 'path';
 
 app.get('/api/knowledge', authenticateAdmin, async (req, res) => {
   try {
