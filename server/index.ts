@@ -7,6 +7,11 @@ import Razorpay from 'razorpay';
 import nodemailer from 'nodemailer';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 dotenv.config();
 
 const app = express();
@@ -666,9 +671,9 @@ app.post('/api/enroll', async (req, res) => {
       success: true, 
       enrollmentId: enrollment.id
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Enrollment error:', error);
-    res.status(500).json({ error: 'Failed to initiate enrollment' });
+    res.status(500).json({ error: 'Failed to initiate enrollment', details: error.message });
   }
 });
 
@@ -911,6 +916,8 @@ app.put('/api/knowledge', authenticateAdmin, async (req, res) => {
     res.status(500).json({ error: 'Failed to write knowledge file' });
   }
 });
+
+app.get('/api/test', (req, res) => res.send('test'));
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);

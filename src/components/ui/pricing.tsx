@@ -328,7 +328,9 @@ function EnrollmentModal({ plan, isEmi, formId, onClose }: { plan: PricingPlan, 
   const [showQR, setShowQR] = useState(false);
   const [enrollmentId, setEnrollmentId] = useState("");
 
-  const amount = isEmi ? Number(plan.price) : Number(plan.yearlyPrice);
+  const amount = isEmi 
+    ? Number(String(plan.price).replace(/\D/g, '')) 
+    : Number(String(plan.yearlyPrice).replace(/\D/g, ''));
   const paymentType = isEmi ? "EMI" : "One Time";
 
   useEffect(() => {
